@@ -8,6 +8,7 @@ include(cmake/CcpTargetConfigurations.cmake)
 include(cmake/CcpDocsGenerator.cmake)
 include(cmake/CcpPackageConfigHelpers.cmake)
 include(cmake/CcpBuildConfigurations.cmake)
+include(cmake/CcpVersionInfo.cmake)
 
 find_package(carbon-core REQUIRED CONFIG)
 find_package(carbon-blueexposure REQUIRED CONFIG)
@@ -319,6 +320,7 @@ target_include_directories(Blue
 )
 set_target_properties(Blue PROPERTIES CXX_VISIBILITY_PRESET hidden)
 set_target_properties(Blue PROPERTIES OUTPUT_NAME "blue")
+ccp_add_version_header(Blue NAME blue)
 
 # Provide tests and an install target iff this is the top level project only
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
@@ -429,5 +431,6 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     endif ()
 
     install(DIRECTORY include DESTINATION . FILES_MATCHING PATTERN "*.h")
+    install(FILES ${CARBON_BLUE_VERSION_HEADER} DESTINATION include)
 
 endif()

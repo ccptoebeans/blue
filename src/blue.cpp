@@ -11,6 +11,7 @@
 #include "BlueStatistics.h"
 #include "ResourceLoading.h"
 #include "BlueSocketLogger.h"
+#include "carbon_blue_version.h"
 #if BLUE_WITH_PYTHON
 #include "BluePyCpp.h"
 #include <Scheduler.h>
@@ -764,6 +765,11 @@ PyMODINIT_FUNC BLUE_EXPORTED_INIT
 
 	auto blueModule = PyOS->BlueModule();
 	if ( !blueModule )
+	{
+		return nullptr;
+	}
+
+	if ( PyModule_AddStringConstant( blueModule, "__version__", CARBON_BLUE_VERSION ) < 0 )
 	{
 		return nullptr;
 	}
