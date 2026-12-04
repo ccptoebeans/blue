@@ -414,12 +414,16 @@ PyObject *WriteStream::_New(PyTypeObject *subtype, PyObject *args, PyObject *kwd
 		return 0;
 	WriteStream *stream = new(raw) WriteStream; //c++ constructor
 	if (args) {
-		char *data;
-		int datalen;
-		if (!PyArg_ParseTuple(args, "s#", &data, &datalen))
+		// "s#" stores its length as a Py_ssize_t (PY_SSIZE_T_CLEAN), so the
+		// length must be Py_ssize_t. With an int, the 8-byte write overruns the
+		// variable and on 64-bit Linux zeroes half of `data`, crashing in Init.
+		const char *data;
+		Py_ssize_t datalen;
+		if (!PyArg_ParseTuple(args, "s#", &data, &datalen) || !stream->Init(data, datalen))
+		{
+			Py_DECREF(stream);
 			return 0;
-		if (!stream->Init(data, datalen))
-			return 0;
+		}
 	}
 	return stream;
 }

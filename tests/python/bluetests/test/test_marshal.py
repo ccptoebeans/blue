@@ -203,6 +203,29 @@ class testMarshal(blueunittest.TestCase):
         self.assertNotEqual(obj, blue.marshal.Save(7))
         self.assertNotEqual(obj, 7)
 
+    def test_write_stream_from_buffer(self):
+        # Constructing a WriteStream from a buffer goes through WriteStream::_New,
+        # which used to corrupt the data pointer on 64-bit Linux.
+        obj = blue.marshal.Save([1, "two", 3.0, SimpleObject()])
+        copied = type(obj)(bytes(obj))
+        self.assertEqual(obj, copied)
+        self.assertEqual(bytes(obj), bytes(copied))
+        self.assertEqual(blue.marshal.Load(copied), blue.marshal.Load(obj))
+
+    def test_write_stream_pickle_round_trip(self):
+        import copy
+        import pickle
+        obj = blue.marshal.Save({"key": [1, 2, 3]})
+        self.assertEqual(obj, pickle.loads(pickle.dumps(obj)))
+        self.assertEqual(obj, copy.copy(obj))
+
+    def test_write_stream_from_buffer_bad_args(self):
+        stream_type = type(blue.marshal.Save(42))
+        with self.assertRaises(TypeError):
+            stream_type()
+        with self.assertRaises(TypeError):
+            stream_type(42)
+
     def test_write_callback_called(self):
         def callback(obj):
             callback.called = True
