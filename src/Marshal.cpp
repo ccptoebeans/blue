@@ -413,8 +413,10 @@ PyObject *WriteStream::_New(PyTypeObject *subtype, PyObject *args, PyObject *kwd
 		return 0;
 	WriteStream *stream = new(raw) WriteStream; //c++ constructor
 	if (args) {
-		char *data;
-		int datalen;
+		// "s#" writes a Py_ssize_t length (PY_SSIZE_T_CLEAN). An int here lets
+		// PyArg_ParseTuple overwrite adjacent stack memory, e.g. half of `data`.
+		const char *data;
+		Py_ssize_t datalen;
 		if (!PyArg_ParseTuple(args, "s#", &data, &datalen))
 			return 0;
 		if (!stream->Init(data, datalen))
